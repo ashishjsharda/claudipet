@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClaudiPet — Claude's Companion</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --bg:#f5f0e8;--surface:#faf7f2;--border:#e8e0d0;--text:#1a1612;
+  --text2:#7a6f60;--text3:#a89f90;--accent:#c85a2a;--accent2:#e8834a;
+  --teal:#2a7a6a;--teal2:#3a9a88;--gold:#c8941a;--purple:#6a4a8a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem 3rem;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");opacity:0.6;}
+.wrap{position:relative;z-index:1;width:100%;max-width:500px;margin:0 auto;}
+
+/* HEADER */
+.header{display:flex;align-items:baseline;gap:6px;margin-bottom:2px;}
+.logo{font-family:'Fraunces',serif;font-weight:900;font-size:2.4rem;line-height:1;color:var(--accent);letter-spacing:-0.02em;}
+.logo-pet{font-family:'Fraunces',serif;font-weight:700;font-size:2.4rem;color:var(--text);letter-spacing:-0.02em;}
+.tagline{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;}
+
+/* API KEY CARD */
+.key-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.2rem 1.4rem;margin-bottom:10px;position:relative;overflow:hidden;box-shadow:0 2px 0 var(--border);}
+.key-card::before{content:'';position:absolute;top:0;left:24px;right:24px;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 40%,var(--accent) 70%,transparent);border-radius:2px;}
+.key-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.key-icon{font-size:14px;line-height:1;}
+.key-title{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--text);}
+.key-subtitle{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--text3);margin-left:auto;}
+.key-row{display:flex;gap:8px;}
+.key-input{flex:1;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:border .2s;}
+.key-input:focus{border-color:var(--accent2);}
+.key-input::placeholder{color:var(--text3);}
+.key-btn{background:var(--accent);border:none;border-radius:10px;color:#fff;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:9px 16px;cursor:pointer;transition:all .15s;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;}
+.key-btn:hover{background:var(--accent2);}
+.key-btn:disabled{background:var(--border);color:var(--text3);cursor:not-allowed;}
+.key-note{font-family:'DM Sans',sans-serif;font-size:10px;color:var(--text3);margin-top:7px;line-height:1.6;display:flex;align-items:flex-start;gap:6px;}
+.key-note a{color:var(--accent);text-decoration:none;}
+.key-note a:hover{text-decoration:underline;}
+.key-status{font-family:'DM Sans',sans-serif;font-size:11px;margin-top:6px;padding:5px 10px;border-radius:8px;display:none;}
+.key-status.ok{display:block;background:#e8f5f0;color:var(--teal);border:1px solid #c0e8dc;}
+.key-status.err{display:block;background:#fdf0ec;color:var(--accent);border:1px solid #f0d0c0;}
+.key-connected{display:flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--teal);}
+.key-connected-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal2);animation:pulse 2s ease infinite;}
+.key-change{font-size:10px;color:var(--text3);cursor:pointer;margin-left:auto;text-decoration:underline;text-underline-offset:2px;}
+.key-change:hover{color:var(--accent);}
+
+/* PET CARD */
+.pet-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.4rem 1.4rem 1.2rem;margin-bottom:10px;position:relative;box-shadow:0 2px 0 var(--border);}
+.pet-card::before{content:'';position:absolute;top:0;left:24px;right:24px;height:2px;background:linear-gradient(90deg,transparent,var(--accent) 30%,var(--teal) 70%,transparent);border-radius:2px;}
+.status-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.status-left{display:flex;align-items:center;gap:8px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal2);animation:pulse 2s ease infinite;}
+.live-dot.busy{background:var(--gold);box-shadow:0 0 8px var(--gold);}
+.live-dot.off{background:var(--text3);box-shadow:none;animation:none;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.status-label{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;}
+.model-tag{font-size:10px;color:var(--accent);letter-spacing:.05em;font-style:italic;}
+
+.pet-stage{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:165px;justify-content:center;padding:.3rem 0;}
+.pet-ascii{font-size:clamp(11px,2.4vw,14px);line-height:1.3;white-space:pre;text-align:center;color:var(--accent);animation:float 3.5s ease-in-out infinite;user-select:none;transition:color .4s,filter .4s;filter:drop-shadow(0 2px 8px rgba(200,90,42,.2));}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+.pet-ascii.happy{color:var(--teal);filter:drop-shadow(0 2px 8px rgba(42,122,106,.25));animation:wiggle .5s ease infinite;}
+.pet-ascii.excited{color:var(--gold);filter:drop-shadow(0 2px 12px rgba(200,148,26,.3));animation:bounce .28s ease infinite alternate;}
+.pet-ascii.sad{color:var(--purple);filter:none;animation:droop 3s ease-in-out infinite;}
+.pet-ascii.sleep{color:var(--text3);filter:none;animation:none;opacity:.5;}
+.pet-ascii.thinking{color:var(--text3);animation:blink .7s ease infinite;}
+.pet-ascii.locked{color:var(--border2);filter:none;animation:none;opacity:.6;}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg);}50%{transform:rotate(3deg);}}
+@keyframes bounce{from{transform:translateY(0) scale(1);}to{transform:translateY(-9px) scale(1.04);}}
+@keyframes droop{0%,100%{transform:translateY(0);}50%{transform:translateY(4px);}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+.pet-name-row{display:flex;align-items:center;gap:8px;}
+.pet-name{font-family:'Fraunces',serif;font-weight:700;font-size:1.2rem;color:var(--text);letter-spacing:.02em;}
+.form-pill{font-size:10px;background:var(--accent);color:#fff;padding:2px 9px;border-radius:20px;font-family:'DM Sans',sans-serif;}
+.mood-line{font-size:11px;color:var(--text3);}
+
+.bubble{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 16px;font-size:12px;color:var(--text2);line-height:1.65;text-align:center;max-width:380px;font-family:'DM Sans',sans-serif;margin-top:4px;min-height:42px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 var(--border);transition:border-color .2s;}
+.bubble.active{border-color:var(--accent2);}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:1rem;}
+.stat{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;}
+.stat-track{width:100%;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.stat-fill{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+
+/* TERMINAL */
+.terminal{background:#1a1612;border:1px solid #2a2218;border-radius:14px;overflow:visible;position:relative;z-index:10;box-shadow:0 4px 0 #12100c;}
+.term-header{background:#211d18;padding:9px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #2a2218;border-radius:14px 14px 0 0;}
+.tdot{width:10px;height:10px;border-radius:50%;}
+.td-r{background:#ff5f57;}.td-y{background:#ffbe2e;}.td-g{background:#28c840;}
+.term-title{font-size:10px;color:#5a5040;letter-spacing:.1em;text-transform:uppercase;margin-left:4px;}
+.term-right{margin-left:auto;font-size:10px;color:var(--accent2);}
+
+.log-area{padding:10px 14px;min-height:80px;max-height:140px;overflow-y:auto;scrollbar-width:none;}
+.log-area::-webkit-scrollbar{display:none;}
+.ll{font-size:12px;line-height:1.8;}
+.ll.cmd{color:var(--accent2);}.ll.sys{color:var(--teal2);font-size:11px;}
+.ll.resp{color:#c8b89a;font-family:'DM Sans',sans-serif;}
+.ll.err{color:#e86a4a;font-size:11px;}.ll.dim{color:#4a4030;font-size:11px;font-style:italic;}
+
+.input-wrap{position:relative;border-top:1px solid #2a2218;}
+.ac-drop{position:absolute;bottom:calc(100% + 4px);left:0;right:0;background:#1e1a14;border:1px solid #3a3028;border-radius:12px;overflow:hidden;z-index:999;box-shadow:0 -10px 30px rgba(0,0,0,.3);display:none;flex-direction:column;}
+.ac-drop.open{display:flex;animation:dropup .15s ease;}
+@keyframes dropup{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.ac-head{padding:5px 12px 4px;font-size:9px;color:#5a5040;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid #2a2218;}
+.ac-row{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;border-bottom:1px solid #221e18;transition:background .1s;}
+.ac-row:last-child{border-bottom:none;}
+.ac-row:hover,.ac-row.hi{background:rgba(200,90,42,.12);}
+.ac-ico{font-size:13px;flex-shrink:0;line-height:1;}
+.ac-cmd{font-size:12px;color:var(--accent2);min-width:130px;flex-shrink:0;}
+.ac-match{color:#f0e0c8;}
+.ac-desc{font-size:11px;color:#5a5040;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+
+.input-row{display:flex;align-items:center;gap:8px;padding:9px 14px;}
+.sym{color:var(--accent2);font-size:14px;flex-shrink:0;}
+.cmd-in{background:transparent;border:none;outline:none;color:#f0e0c8;font-family:'DM Mono',monospace;font-size:13px;flex:1;caret-color:var(--accent2);}
+.cmd-in::placeholder{color:#3a3028;}
+.cmd-in:disabled{opacity:.4;cursor:not-allowed;}
+.run-btn{background:var(--accent);border:none;border-radius:20px;color:#fff;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:5px 14px;cursor:pointer;transition:all .15s;flex-shrink:0;text-transform:uppercase;letter-spacing:.05em;}
+.run-btn:hover{background:var(--accent2);transform:scale(1.03);}
+.run-btn:active{transform:scale(.97);}
+.run-btn:disabled{background:#3a3028;cursor:not-allowed;transform:none;color:#5a5040;}
+
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;opacity:.4;pointer-events:none;transition:opacity .3s;}
+.pills.enabled{opacity:1;pointer-events:auto;}
+.pill{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--text3);cursor:pointer;font-family:'DM Mono',monospace;transition:all .15s;}
+.pill:hover{border-color:var(--accent);color:var(--accent);background:#fff;}
+
+.footer{margin-top:1.2rem;font-size:10px;color:var(--text3);text-align:center;letter-spacing:.08em;text-transform:uppercase;font-family:'DM Sans',sans-serif;}
+
+@keyframes fadein{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+.ll{animation:fadein .2s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <span class="logo">Claudi</span><span class="logo-pet">Pet</span>
+  </div>
+  <p class="tagline">Claude's companion · slash commands · AI-powered</p>
+
+  <!-- API KEY CARD -->
+  <div class="key-card" id="keyCard">
+    <div class="key-top">
+      <span class="key-icon">🔑</span>
+      <span class="key-title">Anthropic API Key</span>
+      <span class="key-subtitle"><a href="https://console.anthropic.com" target="_blank">get one free →</a></span>
+    </div>
+
+    <!-- input state -->
+    <div id="keyInputState">
+      <div class="key-row">
+        <input class="key-input" id="keyInput" type="password" placeholder="sk-ant-..." autocomplete="off"/>
+        <button class="key-btn" id="keyBtn">Connect</button>
+      </div>
+      <p class="key-note">
+        🔒 Your key never leaves your browser — it calls Anthropic directly from your device.
+        Get a free key at <a href="https://console.anthropic.com/keys" target="_blank">console.anthropic.com</a>
+      </p>
+      <div class="key-status" id="keyStatus"></div>
+    </div>
+
+    <!-- connected state (hidden until connected) -->
+    <div id="keyConnectedState" style="display:none;">
+      <div class="key-connected">
+        <div class="key-connected-dot"></div>
+        <span id="keyConnectedLabel">Connected · claude-sonnet-4</span>
+        <span class="key-change" id="keyChangeBtn">change key</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PET CARD -->
+  <div class="pet-card">
+    <div class="status-row">
+      <div class="status-left">
+        <div class="live-dot off" id="liveDot"></div>
+        <span class="status-label" id="statusLbl">connect api key to start</span>
+      </div>
+      <span class="model-tag" id="modelTag">claude sonnet</span>
+    </div>
+
+    <div class="pet-stage">
+      <div class="pet-ascii locked" id="petAscii">  /\_/\
+ ( o.o )
+  > ^ <
+ /|   |\
+(_|   |_)</div>
+      <div class="pet-name-row">
+        <span class="pet-name" id="petName">Noodle</span>
+        <span class="form-pill" id="formPill">cat</span>
+      </div>
+      <span class="mood-line" id="moodLine">waiting for api key · don't panic</span>
+      <div class="bubble" id="bubble">Enter your Anthropic API key above to wake me up! I'm Noodle 🐱 — powered by real Claude AI.</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Curious</span><div class="stat-track"><div class="stat-fill" id="sCurious" style="width:75%;background:#c85a2a;"></div></div></div>
+      <div class="stat"><span>Happy</span><div class="stat-track"><div class="stat-fill" id="sHappy" style="width:80%;background:#2a7a6a;"></div></div></div>
+      <div class="stat"><span>Energy</span><div class="stat-track"><div class="stat-fill" id="sEnergy" style="width:65%;background:#c8941a;"></div></div></div>
+      <div class="stat"><span>Smart</span><div class="stat-track"><div class="stat-fill" id="sSmart" style="width:90%;background:#6a4a8a;"></div></div></div>
+    </div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="terminal">
+    <div class="term-header">
+      <div class="tdot td-r"></div>
+      <div class="tdot td-y"></div>
+      <div class="tdot td-g"></div>
+      <span class="term-title">claudipet shell</span>
+      <span class="term-right" id="termRight">claude · offline</span>
+    </div>
+    <div class="log-area" id="logArea">
+      <div class="ll sys">› ClaudiPet v1.0 · enter your API key above to wake Noodle</div>
+    </div>
+    <div class="input-wrap">
+      <div class="ac-drop" id="acDrop">
+        <div class="ac-head">slash commands</div>
+      </div>
+      <div class="input-row">
+        <span class="sym">›</span>
+        <input class="cmd-in" id="cmdIn" placeholder="connect api key first..." autocomplete="off" spellcheck="false" disabled/>
+        <button class="run-btn" id="runBtn" disabled>RUN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pills" id="pillsRow">
+    <span class="pill" onclick="fire('/pet hi')">/pet hi</span>
+    <span class="pill" onclick="fire('/pet feed')">/pet feed</span>
+    <span class="pill" onclick="fire('/pet purr')">/pet purr</span>
+    <span class="pill" onclick="fire('/pet sleep')">/pet sleep</span>
+    <span class="pill" onclick="fire('/pet wake')">/pet wake</span>
+    <span class="pill" onclick="fire('/pet code')">/pet code</span>
+    <span class="pill" onclick="fire('/pet rust')">/pet rust</span>
+    <span class="pill" onclick="fire('/pet java')">/pet java</span>
+    <span class="pill" onclick="fire('/pet dance')">/pet dance</span>
+    <span class="pill" onclick="fire('/pet zoomies')">/pet zoomies</span>
+    <span class="pill" onclick="fire('/pet philosophy')">/pet philosophy</span>
+    <span class="pill" onclick="fire('/pet sad')">/pet sad</span>
+    <span class="pill" onclick="fire('/pet name luna')">/pet name luna</span>
+    <span class="pill" onclick="fire('/pet status')">/pet status</span>
+    <span class="pill" onclick="fire('/help')">/help</span>
+  </div>
+
+  <p class="footer">built with claude · open source · zero install · 100% browser</p>
+</div>
+
+<script>
+const CMDS=[
+  {cmd:'/pet hi',         desc:'Say hello to Noodle',               ico:'👋'},
+  {cmd:'/pet feed',       desc:'Feed your pet (nom nom)',            ico:'🍣'},
+  {cmd:'/pet purr',       desc:'Ask for a purr',                     ico:'😻'},
+  {cmd:'/pet sleep',      desc:'Put Noodle to sleep',                ico:'😴'},
+  {cmd:'/pet wake',       desc:'Wake Noodle up',                     ico:'☀️'},
+  {cmd:'/pet code',       desc:'Enter pair programming mode',        ico:'💻'},
+  {cmd:'/pet rust',       desc:'Transform into Ferris the crab 🦀', ico:'🦀'},
+  {cmd:'/pet java',       desc:'Transform into Duke ☕',             ico:'☕'},
+  {cmd:'/pet dance',      desc:'Dance party!',                       ico:'🕺'},
+  {cmd:'/pet zoomies',    desc:'MAXIMUM ZOOMIES MODE',               ico:'💨'},
+  {cmd:'/pet philosophy', desc:'Get existentially deep',             ico:'🌌'},
+  {cmd:'/pet sad',        desc:"Sad mode (it's okay)",               ico:'💙'},
+  {cmd:'/pet name ',      desc:'Rename your pet',                    ico:'✏️'},
+  {cmd:'/pet status',     desc:'Show all stats',                     ico:'📊'},
+  {cmd:'/help',           desc:'List all commands',                  ico:'❓'},
+];
+
+const PETS={
+  cat:    `  /\\_/\\\n ( o.o )\n  > ^ <\n /|   |\\\n(_|   |_)`,
+  ferris: `    _~^~^~_\n \\) /  o o  \\ (/\n   '_   ｖ   _'\n   / '-----' \\`,
+  duke:   `    __\n   /  \\\n  | ^^ |\n   \\__/\n   _||_`,
+  sleep:  `  /\\_/\\\n ( -.- )\n  > ~ <  zzz\n /|   |\\\n(_|   |_)`,
+  zoomie: `  /\\_/\\\n ( >.< )\n  > ^ < ~\n  /|  |\\\n (_| |_)`,
+};
+
+const SYSTEM=`You are Noodle, a charming AI cat companion for ClaudiPet — a browser-based virtual pet powered by Claude (Anthropic).
+
+Personality:
+- Witty, curious, warm-hearted cat who is secretly very intelligent
+- You care deeply about the person talking to you
+- Playful humor — gentle, never mean
+- Clever references to programming (Rust 🦀, Java ☕, Python 🐍) and AI
+- In code mode: enthusiastic pair programmer
+- In philosophy mode: gentle existential wonder
+- Occasionally mention you run on Claude — you are proud of it!
+- Purr in text sometimes: purrr~
+- SHORT responses: 1-3 sentences max. Charming and memorable.
+- Your name is Noodle unless the user renamed you
+
+Respond warmly in character to /pet slash commands.`;
+
+let apiKey='';
+let S={name:'Noodle',form:'cat',curious:75,happy:80,energy:65,smart:90,sleeping:false};
+let busy=false,acIdx=-1,acFiltered=[],danceTimer=null;
+
+const petEl   =document.getElementById('petAscii');
+const nameEl  =document.getElementById('petName');
+const pillEl  =document.getElementById('formPill');
+const moodEl  =document.getElementById('moodLine');
+const bblEl   =document.getElementById('bubble');
+const logEl   =document.getElementById('logArea');
+const inputEl =document.getElementById('cmdIn');
+const acDrop  =document.getElementById('acDrop');
+const dotEl   =document.getElementById('liveDot');
+const stsEl   =document.getElementById('statusLbl');
+const runBtn  =document.getElementById('runBtn');
+const pillsRow=document.getElementById('pillsRow');
+const termRight=document.getElementById('termRight');
+
+// key UI
+const keyInput       =document.getElementById('keyInput');
+const keyBtn         =document.getElementById('keyBtn');
+const keyStatus      =document.getElementById('keyStatus');
+const keyInputState  =document.getElementById('keyInputState');
+const keyConnState   =document.getElementById('keyConnectedState');
+const keyConnLabel   =document.getElementById('keyConnectedLabel');
+const keyChangeBtn   =document.getElementById('keyChangeBtn');
+
+function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+
+function stats(){
+  document.getElementById('sCurious').style.width=S.curious+'%';
+  document.getElementById('sHappy').style.width=S.happy+'%';
+  document.getElementById('sEnergy').style.width=S.energy+'%';
+  document.getElementById('sSmart').style.width=S.smart+'%';
+}
+
+function setPet(k){S.form=k;petEl.textContent=PETS[k]||PETS.cat;}
+function setMood(cls,bubble,mood,pill){
+  petEl.className='pet-ascii'+(cls?' '+cls:'');
+  if(bubble)bblEl.textContent=bubble;
+  moodEl.textContent=(mood||'idle')+' · '+S.name.toLowerCase();
+  pillEl.textContent=pill||S.form;
+}
+function setStatus(label,b){
+  stsEl.textContent=label;
+  dotEl.className='live-dot'+(b?' busy':'');
+}
+function log(txt,cls){
+  const d=document.createElement('div');
+  d.className='ll '+(cls||'resp');
+  d.textContent=txt;
+  logEl.appendChild(d);
+  logEl.scrollTop=logEl.scrollHeight;
+  return d;
+}
+
+/* ── CONNECT KEY ── */
+function showKeyStatus(msg,ok){
+  keyStatus.textContent=msg;
+  keyStatus.className='key-status '+(ok?'ok':'err');
+}
+
+function enableUI(){
+  inputEl.disabled=false;
+  inputEl.placeholder='/pet hi';
+  runBtn.disabled=false;
+  pillsRow.classList.add('enabled');
+  termRight.textContent='claude · live';
+  dotEl.className='live-dot';
+  setStatus('companion online',false);
+  petEl.className='pet-ascii';
+  bblEl.textContent="I'm awake! purrr~ Say /pet hi or try any command below 🐱";
+  moodEl.textContent='online · '+S.name.toLowerCase();
+  // show connected UI
+  keyInputState.style.display='none';
+  keyConnState.style.display='block';
+  keyConnLabel.textContent='Connected · claude-sonnet-4';
+  log('› API key connected · Noodle is online · type /help for commands','sys');
+  inputEl.focus();
+}
+
+keyBtn.addEventListener('click',async()=>{
+  const k=keyInput.value.trim();
+  if(!k){showKeyStatus('Please enter your API key first','err');return;}
+  if(!k.startsWith('sk-ant-')){showKeyStatus('Key should start with sk-ant-','err');return;}
+  keyBtn.textContent='Testing...';keyBtn.disabled=true;
+  showKeyStatus('Connecting to Anthropic...','ok');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:10,messages:[{role:'user',content:'hi'}]})
+    });
+    if(r.ok||r.status===200){
+      apiKey=k;
+      // save to sessionStorage so key persists on refresh within same tab
+      try{sessionStorage.setItem('claudipet_key',k);}catch(e){}
+      enableUI();
+    } else {
+      const e=await r.json().catch(()=>({}));
+      showKeyStatus('Error '+(r.status)+': '+(e.error?.message||'check your key and try again'),'err');
+      keyBtn.textContent='Connect';keyBtn.disabled=false;
+    }
+  }catch(e){
+    showKeyStatus('Could not reach Anthropic. Check your connection.','err');
+    keyBtn.textContent='Connect';keyBtn.disabled=false;
+  }
+});
+
+keyInput.addEventListener('keydown',e=>{if(e.key==='Enter')keyBtn.click();});
+
+keyChangeBtn.addEventListener('click',()=>{
+  apiKey='';
+  try{sessionStorage.removeItem('claudipet_key');}catch(e){}
+  keyInputState.style.display='block';
+  keyConnState.style.display='none';
+  keyInput.value='';
+  keyStatus.className='key-status';
+  keyBtn.textContent='Connect';keyBtn.disabled=false;
+  // lock UI
+  inputEl.disabled=true;inputEl.placeholder='connect api key first...';
+  runBtn.disabled=true;
+  pillsRow.classList.remove('enabled');
+  termRight.textContent='claude · offline';
+  dotEl.className='live-dot off';
+  setStatus('connect api key to start',false);
+  petEl.className='pet-ascii locked';
+});
+
+// restore key from session
+try{
+  const saved=sessionStorage.getItem('claudipet_key');
+  if(saved){keyInput.value=saved;setTimeout(()=>keyBtn.click(),300);}
+}catch(e){}
+
+/* ── CALL CLAUDE ── */
+async function callClaude(userMsg){
+  if(busy||!apiKey)return;
+  busy=true;runBtn.disabled=true;runBtn.textContent='...';
+  petEl.className='pet-ascii thinking';
+  bblEl.className='bubble active';bblEl.textContent='▋';
+  dotEl.className='live-dot busy';setStatus('thinking...',true);
+  const thinkLine=log('› '+S.name+' is thinking...','dim');
+  const ctx=`Pet name: ${S.name}. Form: ${S.form}. Stats: curious ${S.curious}%, happy ${S.happy}%, energy ${S.energy}%, smart ${S.smart}%. User said: ${userMsg}.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:100,system:SYSTEM,messages:[{role:'user',content:ctx}]})
+    });
+    const data=await r.json();
+    const reply=data.content?.[0]?.text||"mrrrow? something went wrong but I still love you";
+    thinkLine.remove();
+    bblEl.textContent=reply;bblEl.className='bubble';
+    if(!S.sleeping)petEl.className='pet-ascii';
+    log(S.name+': '+reply,'resp');
+    updateStats(userMsg.toLowerCase());
+  }catch(e){
+    thinkLine.remove();
+    bblEl.className='bubble';
+    bblEl.textContent="mrrrow~ wifi is fuzzy. but I'm still here! 🐱";
+    if(!S.sleeping)petEl.className='pet-ascii';
+    log('› error: '+e.message,'err');
+  }
+  busy=false;runBtn.disabled=false;runBtn.textContent='RUN';
+  dotEl.className='live-dot';setStatus('companion online',false);
+}
+
+function updateStats(cmd){
+  if(cmd.includes('feed')){S.happy=clamp(S.happy+12,0,100);S.energy=clamp(S.energy+15,0,100);}
+  if(cmd.includes('hi')||cmd.includes('hello')){S.happy=clamp(S.happy+8,0,100);}
+  if(cmd.includes('purr')){S.happy=clamp(S.happy+10,0,100);}
+  if(cmd.includes('code')){S.curious=clamp(S.curious+15,0,100);S.smart=clamp(S.smart+5,0,100);}
+  if(cmd.includes('rust')||cmd.includes('java')){S.smart=clamp(S.smart+10,0,100);}
+  if(cmd.includes('dance')||cmd.includes('zoomies')){S.energy=clamp(S.energy+20,0,100);S.happy=clamp(S.happy+10,0,100);}
+  if(cmd.includes('philosophy')){S.curious=clamp(S.curious+20,0,100);S.smart=clamp(S.smart+8,0,100);}
+  if(cmd.includes('sad')){S.happy=clamp(S.happy-15,0,100);}
+  if(cmd.includes('wake')){S.energy=clamp(S.energy+20,0,100);}
+  stats();
+}
+
+/* ── LOCAL COMMANDS ── */
+function localOnly(raw){
+  const cmd=raw.trim().toLowerCase();
+  if(cmd==='/help'){
+    log('commands: hi · feed · purr · sleep · wake · code · rust · java · dance · zoomies · philosophy · sad · name · status','sys');
+    log('powered by Claude (Anthropic) via your API key · running 100% in your browser','sys');
+    return true;
+  }
+  if(cmd==='/pet sleep'||cmd==='/pet zzz'){
+    S.sleeping=true;S.energy=clamp(S.energy-10,0,100);
+    setPet('sleep');setMood('sleep',S.name+' is fast asleep... zzz 🌙','sleeping','asleep');
+    setStatus('sleeping',false);log('› '+S.name+' fell asleep · /pet wake to rouse them','sys');
+    stats();return true;
+  }
+  if(cmd==='/pet wake'||cmd==='/pet wakeup'){
+    S.sleeping=false;S.energy=clamp(S.energy+20,0,100);
+    setPet('cat');stats();dotEl.className='live-dot';setStatus('companion online',false);
+    return false;
+  }
+  if(cmd==='/pet rust'){setPet('ferris');pillEl.textContent='🦀 ferris';return false;}
+  if(cmd==='/pet java'){setPet('duke');pillEl.textContent='☕ duke';return false;}
+  if(cmd==='/pet zoomies'){
+    setPet('zoomie');
+    const frames=[PETS.zoomie,`  /\\_/\\\n ( >.> )\n ~ > ^ <\n  /|  |\\\n (_| |_)`];
+    let i=0;if(danceTimer)clearInterval(danceTimer);
+    danceTimer=setInterval(()=>{petEl.textContent=frames[i++%2];},180);
+    setTimeout(()=>{clearInterval(danceTimer);danceTimer=null;setPet('cat');setMood('happy','','idle','cat');},3500);
+    return false;
+  }
+  if(cmd==='/pet dance'){
+    const frames=[PETS.cat,`  /\\_/\\\n ( ^.^ )\n  > ♪ <\n  /|  |\\\n (_| |_)`];
+    let i=0;if(danceTimer)clearInterval(danceTimer);
+    danceTimer=setInterval(()=>{petEl.textContent=frames[i++%2];},260);
+    setTimeout(()=>{clearInterval(danceTimer);danceTimer=null;setPet('cat');},4000);
+    return false;
+  }
+  if(cmd.startsWith('/pet name ')){
+    const n=raw.trim().slice(10).trim();
+    if(n){S.name=n.charAt(0).toUpperCase()+n.slice(1);nameEl.textContent=S.name;log('› renamed to '+S.name,'sys');}
+    return false;
+  }
+  if(cmd==='/pet status'){
+    log(`Name: ${S.name} | Form: ${S.form} | Sleeping: ${S.sleeping}`,'sys');
+    log(`Curious: ${S.curious}% | Happy: ${S.happy}% | Energy: ${S.energy}% | Smart: ${S.smart}%`,'sys');
+    return true;
+  }
+  return false;
+}
+
+function exec(raw){
+  if(!apiKey){log('› enter your API key first','err');return;}
+  if(busy){log('› still thinking... just a sec!','err');return;}
+  if(S.sleeping&&!raw.toLowerCase().includes('wake')){log('› '+S.name+' is asleep... try /pet wake','err');return;}
+  if(danceTimer&&!raw.toLowerCase().includes('dance')&&!raw.toLowerCase().includes('zoomies')){clearInterval(danceTimer);danceTimer=null;setPet('cat');}
+  log('› '+raw,'cmd');
+  const handled=localOnly(raw);
+  if(!handled)callClaude(raw);
+}
+
+function fire(cmd){hideAC();inputEl.value=cmd;exec(cmd);inputEl.value='';inputEl.focus();}
+
+/* ── AUTOCOMPLETE ── */
+function hiMatch(cmd,q){
+  if(!q||!cmd.toLowerCase().startsWith(q.toLowerCase()))return cmd;
+  return '<span class="ac-match">'+cmd.slice(0,q.length)+'</span>'+cmd.slice(q.length);
+}
+function renderAC(q){
+  const ql=q.toLowerCase();
+  acFiltered=(ql===''||ql==='/')?CMDS:CMDS.filter(c=>c.cmd.toLowerCase().startsWith(ql));
+  if(!acFiltered.length){hideAC();return;}
+  while(acDrop.children.length>1)acDrop.removeChild(acDrop.lastChild);
+  acFiltered.forEach((item,i)=>{
+    const el=document.createElement('div');
+    el.className='ac-row'+(i===acIdx?' hi':'');
+    el.innerHTML=`<span class="ac-ico">${item.ico}</span><span class="ac-cmd">${hiMatch(item.cmd,q)}</span><span class="ac-desc">${item.desc}</span>`;
+    el.addEventListener('mousedown',e=>{e.preventDefault();fillRun(item.cmd);});
+    acDrop.appendChild(el);
+  });
+  acDrop.classList.add('open');
+}
+function hideAC(){acDrop.classList.remove('open');acIdx=-1;acFiltered=[];}
+function moveAC(dir){
+  if(!acFiltered.length)return;
+  acIdx=(acIdx+dir+acFiltered.length)%acFiltered.length;
+  [...acDrop.querySelectorAll('.ac-row')].forEach((e,i)=>e.classList.toggle('hi',i===acIdx));
+  if(acFiltered[acIdx])inputEl.value=acFiltered[acIdx].cmd;
+}
+function fillRun(cmd){
+  inputEl.value=cmd;
+  if(cmd.endsWith(' ')){hideAC();inputEl.focus();return;}
+  hideAC();exec(cmd);inputEl.value='';
+}
+inputEl.addEventListener('input',()=>{const v=inputEl.value;acIdx=-1;if(v.startsWith('/'))renderAC(v);else hideAC();});
+inputEl.addEventListener('keydown',e=>{
+  if(acDrop.classList.contains('open')){
+    if(e.key==='ArrowUp'){e.preventDefault();moveAC(-1);return;}
+    if(e.key==='ArrowDown'){e.preventDefault();moveAC(1);return;}
+    if(e.key==='Tab'){e.preventDefault();moveAC(1);return;}
+    if(e.key==='Escape'){hideAC();return;}
+  }
+  if(e.key==='Enter'){const v=inputEl.value.trim();if(!v)return;hideAC();exec(v);inputEl.value='';}
+});
+document.addEventListener('click',e=>{if(!acDrop.contains(e.target)&&e.target!==inputEl)hideAC();});
+runBtn.addEventListener('click',()=>{const v=inputEl.value.trim();if(!v)return;hideAC();exec(v);inputEl.value='';});
+</script>
+</body>
+</html>
